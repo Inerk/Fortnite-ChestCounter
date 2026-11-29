@@ -257,6 +257,9 @@ public static class NativeOverlay
         // Global shortcut, works even when the game has the focus.
         HotkeyRegistered = RegisterHotKey(_hwnd, 1, MOD_CONTROL | MOD_SHIFT | MOD_NOREPEAT, VK_O);
         LockHotkeyRegistered = RegisterHotKey(_hwnd, 2, MOD_CONTROL | MOD_SHIFT | MOD_NOREPEAT, VK_L);
+        // Versión Escuadrón: contestar (Ctrl+Mayús+A) o rechazar (Ctrl+Mayús+X) llamadas de Discord sin salir del juego.
+        RegisterHotKey(_hwnd, 3, MOD_CONTROL | MOD_SHIFT | MOD_NOREPEAT, 0x41);
+        RegisterHotKey(_hwnd, 4, MOD_CONTROL | MOD_SHIFT | MOD_NOREPEAT, 0x58);
         ready.Set();
 
         while (GetMessageW(out var msg, IntPtr.Zero, 0, 0) > 0)
@@ -323,6 +326,14 @@ public static class NativeOverlay
                 return IntPtr.Zero;
 
             case WM_HOTKEY:
+                if ((long)wParam == 3 || (long)wParam == 4)
+                {
+                    var accept = (long)wParam == 3;
+                    // En otro hilo: la ventanita no se congela mientras cambia de ventana.
+                    var t = new Thread(() => { if (accept) DiscordCall.Answer(); else DiscordCall.Decline(); }) { IsBackground = true };
+                    t.Start();
+                    return IntPtr.Zero;
+                }
                 if ((long)wParam == 2)
                 {
                     ApplyLock(hwnd, !_locked, notify: true);
@@ -370,6 +381,8 @@ public static class NativeOverlay
             case WM_DESTROY:
                 UnregisterHotKey(hwnd, 1);
                 UnregisterHotKey(hwnd, 2);
+                UnregisterHotKey(hwnd, 3);
+                UnregisterHotKey(hwnd, 4);
                 PostQuitMessage(0);
                 return IntPtr.Zero;
         }
