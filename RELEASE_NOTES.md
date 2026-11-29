@@ -1,6 +1,8 @@
-**Versión Escuadrón 1.5.102** (basada en Chest Counter 1.5.1 de LED-N)
+**Versión Escuadrón 1.5.103** (basada en Chest Counter 1.5.1 de LED-N)
 
 Descarga **`ChestCounter.exe`** abajo y ábrelo. No se instala.
+
+Novedades de 1.5.103: con la ventanita bloqueada (candado o Ctrl+Mayús+L) el fondo desaparece y solo quedan las letras con contorno; desbloqueada se ve la tarjeta oscura para moverla.
 
 Novedades de 1.5.102: la ventanita sobre el juego tiene un diseño nuevo (tarjeta translúcida estilo Apple) y muestra los cofres de cada amigo y la probabilidad del token del escuadrón (total, semana y hoy).
 
