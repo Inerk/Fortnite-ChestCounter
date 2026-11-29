@@ -47,6 +47,42 @@ public static class EscuadronSync
 
     public static bool Enabled => _url != null && _clave != null;
 
+    /// <summary>Una persona del escuadrón en la ventanita: cofres en total y hoy (del servidor).</summary>
+    public sealed record SquadPerson(string Nombre, int Cofres, int Hoy, bool Exacto);
+
+    /// <summary>Lo que el servidor manda para la ventanita (null hasta la primera respuesta).</summary>
+    public sealed record SquadSnapshot(IReadOnlyList<SquadPerson> Personas, double TokenTotal, double TokenSemana,
+        double TokenHoy, int CofresEscuadron, double HoraTesoro, DateTime RecibidoUtc);
+
+    private static volatile SquadSnapshot? _squad;
+
+    /// <summary>Último resumen del escuadrón (se pide al servidor cada minuto y tras cada envío).</summary>
+    public static SquadSnapshot? Squad => _squad is { } s && DateTime.UtcNow - s.RecibidoUtc < TimeSpan.FromMinutes(30) ? s : null;
+
+    private static async Task FetchSquad(HttpClient http)
+    {
+        try
+        {
+            using var res = await http.GetAsync(_url + "/api/overlay");
+            if (!res.IsSuccessStatusCode)
+            {
+                return;
+            }
+            using var doc = JsonDocument.Parse(await res.Content.ReadAsStringAsync());
+            var r = doc.RootElement;
+            var people = new List<SquadPerson>();
+            foreach (var p in r.GetProperty("personas").EnumerateArray())
+            {
+                people.Add(new SquadPerson(p.GetProperty("nombre").GetString() ?? "?", p.GetProperty("cofres").GetInt32(),
+                    p.GetProperty("hoy").GetInt32(), p.TryGetProperty("exacto", out var ex) && ex.GetBoolean()));
+            }
+            _squad = new SquadSnapshot(people, r.GetProperty("token_total").GetDouble(), r.GetProperty("token_semana").GetDouble(),
+                r.GetProperty("token_hoy").GetDouble(), r.GetProperty("cofres_escuadron").GetInt32(),
+                r.GetProperty("hora_tesoro").GetDouble(), DateTime.UtcNow);
+        }
+        catch { /* sin red: se queda lo último que llegó */ }
+    }
+
     /// <summary>Texto de estado para la consola / ventana.</summary>
     public static string Status { get; private set; } = "";
 
@@ -176,11 +212,18 @@ public static class EscuadronSync
             Status = L.T("Escouade : serveur injoignable, nouvel essai plus tard", "Squad: server unreachable, retrying later", "Escuadrón: no se pudo conectar, se reintenta más tarde");
         }
 
+        await FetchSquad(http);
+        var nextFetch = DateTime.UtcNow.AddMinutes(1);
         while (!quitting())
         {
+            if (DateTime.UtcNow >= nextFetch)
+            {
+                await FetchSquad(http);
+                nextFetch = DateTime.UtcNow.AddMinutes(1);
+            }
             if (Pending.IsEmpty)
             {
-                Wake.WaitOne(TimeSpan.FromMinutes(1));
+                Wake.WaitOne(TimeSpan.FromSeconds(30));
                 continue;
             }
             var batch = new List<(string Session, string Signature, string Json)>();
@@ -206,6 +249,7 @@ public static class EscuadronSync
                     }
                     SaveState();
                 }
+                nextFetch = DateTime.UtcNow.AddSeconds(3); // refresca la ventanita con lo recién subido
                 Status = L.T($"Escouade : {batch.Count} partie(s) envoyée(s)", $"Squad: {batch.Count} match(es) sent", $"Escuadrón: {batch.Count} partida(s) enviada(s)");
                 Say(Status, ConsoleColor.DarkCyan);
                 delay = TimeSpan.FromSeconds(5);

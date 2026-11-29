@@ -562,7 +562,16 @@ void StartOverlay()
     NativeOverlay.SetAppearance(config.OverlaySize, config.OverlayOpacity);
     if (Array.IndexOf(NativeOverlay.Styles, config.OverlayStyle) < 0)
     {
-        config.OverlayStyle = "hud"; // a style tried in a test version and removed since
+        config.OverlayStyle = "classic"; // a style tried in a test version and removed since
+    }
+    // Versión Escuadrón: la primera vez se pasa a la tarjeta (estilo Apple), que es la que muestra al escuadrón.
+    var estiloMarca = Path.Combine(store.Folder, "escuadron-estilo");
+    var conEscuadron = File.Exists(Path.Combine(store.Folder, EscuadronSync.ConfigFile))
+        || (Environment.ProcessPath is { } pp && File.Exists(Path.Combine(Path.GetDirectoryName(pp) ?? "", EscuadronSync.ConfigFile)));
+    if (conEscuadron && !File.Exists(estiloMarca))
+    {
+        config.OverlayStyle = "classic";
+        try { File.WriteAllText(estiloMarca, "1"); store.SaveConfig(config); } catch { /* se intenta la próxima vez */ }
     }
     NativeOverlay.SetStyle(config.OverlayStyle);
     NativeOverlay.Start(config.OverlayX, config.OverlayY, config.OverlayLocked,

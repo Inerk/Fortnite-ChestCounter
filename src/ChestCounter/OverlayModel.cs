@@ -58,6 +58,20 @@ public static class OverlayModel
         }
         rows.Add(new OverlayRow(L.T("Trésors", "Treasures", "Tesoros"), $"★ {L.N(treasures)}", Treasure: true));
 
+        // Versión Escuadrón: cofres de cada amigo y probabilidad del token, del servidor.
+        if (EscuadronSync.Squad is { } sq)
+        {
+            rows.Add(new OverlayRow("Escuadrón", "", Section: true));
+            foreach (var p in sq.Personas)
+            {
+                rows.Add(new OverlayRow(p.Nombre, (p.Exacto ? "" : "≈") + L.N(p.Cofres), Detail: p.Hoy > 0 ? $"+{L.N(p.Hoy)} hoy" : null));
+            }
+            rows.Add(new OverlayRow("Token", "", Section: true));
+            rows.Add(new OverlayRow("Total", Pct(sq.TokenTotal), Accent: true));
+            rows.Add(new OverlayRow("Semana", Pct(sq.TokenSemana)));
+            rows.Add(new OverlayRow("Hoy", Pct(sq.TokenHoy), Detail: sq.HoraTesoro > 1 ? $"Hora del Tesoro ×{sq.HoraTesoro.ToString("0.#", L.Culture)}" : null));
+        }
+
         // Right counter: the match in progress when readable, "…" while it cannot be read yet, else the last match.
         if (live != null)
         {
@@ -69,6 +83,9 @@ public static class OverlayModel
         }
         return new OverlayView(L.N(total), last != null ? L.N(last.ChestsOpened) : null, LastMatchCaption, false, null, rows, L.N(treasures), L.N(session.Sum(m => m.ChestsOpened) + liveChests), last != null ? L.N(last.ChestsOpened) : null, squad);
     }
+
+    private static readonly System.Globalization.CultureInfo Mx = System.Globalization.CultureInfo.GetCultureInfo("es-MX");
+    private static string Pct(double p) => (p >= 1 ? p.ToString("0.0", Mx) : p.ToString("0.00", Mx)) + "%";
 
     /// <summary>Label of the squad total (the player + every teammate, duo, trio or squad).</summary>
     public static string SquadLabel => L.T("Équipe", "Squad", "Equipo");

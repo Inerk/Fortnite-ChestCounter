@@ -10,7 +10,7 @@ namespace ChestCounter;
 /// </summary>
 /// <summary>What the overlay shows. <see cref="Current"/> null = no match in progress.</summary>
 /// <param name="Detail">Optional secondary text drawn small and grey after the value.</param>
-public sealed record OverlayRow(string Label, string Value, bool Treasure = false, string? Detail = null);
+public sealed record OverlayRow(string Label, string Value, bool Treasure = false, string? Detail = null, bool Section = false, bool Accent = false);
 
 /// <param name="Current">Right counter (match in progress, or last match); null = "—".</param>
 /// <param name="CurrentLive">Right counter is the match in progress (green).</param>
@@ -25,11 +25,11 @@ public static class NativeOverlay
     private static volatile OverlayView _view = new("0", null, OverlayModel.LastMatchCaption, false, null, Array.Empty<OverlayRow>());
 
     // Layout (computed by Relayout, used by Paint; both on the overlay thread).
-    private static int _headerH, _bigH, _captionH, _rowH, _col1W, _col2W, _labelW;
+    private static int _headerH, _bigH, _captionH, _rowH, _col1W, _col2W, _labelW, _valueW;
     private static IntPtr _fontHeader, _fontCaption, _fontLabel;
     private static IntPtr _brushBorder, _brushLine;
     private static string Header => L.T("COFFRES", "CHESTS", "COFRES");
-    private const string CaptionTotal = "total";
+    private const string CaptionTotal = "tus cofres";
     private static Action<int, int>? _onMoved;
     private static Action<bool>? _onLockChanged;
     private static volatile bool _locked;
@@ -58,7 +58,7 @@ public static class NativeOverlay
     /// <summary>Changes the look of the overlay at once.</summary>
     public static void SetStyle(string style)
     {
-        _style = Array.IndexOf(Styles, style) >= 0 ? style : "hud";
+        _style = Array.IndexOf(Styles, style) >= 0 ? style : "classic";
         if (_hwnd != IntPtr.Zero)
         {
             PostMessageW(_hwnd, WM_APP_APPEARANCE, IntPtr.Zero, IntPtr.Zero);
@@ -67,7 +67,7 @@ public static class NativeOverlay
 
     private static bool Keyed => _style != "classic";
 
-    private const int MinWidth = 240, Pad = 16, ColGap = 36;
+    private const int MinWidth = 260, Pad = 18, ColGap = 36;
 
     /// <summary>Size and opacity of the overlay (percent). Applied at once when the overlay is shown.</summary>
     public static void SetAppearance(int sizePercent, int opacityPercent)
@@ -211,9 +211,9 @@ public static class NativeOverlay
         int S(int v) => (int)Math.Round(v * _scale);
 
         CreateFonts();
-        _brushBg = CreateSolidBrush(Rgb(18, 18, 22));
-        _brushBorder = CreateSolidBrush(Rgb(58, 58, 66));
-        _brushLine = CreateSolidBrush(Rgb(44, 44, 52));
+        _brushBg = CreateSolidBrush(Rgb(28, 28, 30));
+        _brushBorder = CreateSolidBrush(Rgb(72, 72, 76));
+        _brushLine = CreateSolidBrush(Rgb(56, 56, 60));
 
         var hInstance = GetModuleHandleW(null);
         _wndProc = WndProc;
@@ -273,11 +273,11 @@ public static class NativeOverlay
         }
         _scale = _dpiScale * _sizePercent / 100f;
         int S(int v) => (int)Math.Round(v * _scale);
-        _fontBig = CreateFontW(-S(38), 0, 0, 0, 800, 0, 0, 0, 1, 0, 0, 5, 0, "Segoe UI");
-        _fontSmall = CreateFontW(-S(14), 0, 0, 0, 500, 0, 0, 0, 1, 0, 0, 5, 0, "Segoe UI");
-        _fontHeader = CreateFontW(-S(12), 0, 0, 0, 700, 0, 0, 0, 1, 0, 0, 5, 0, "Segoe UI");
-        _fontCaption = CreateFontW(-S(11), 0, 0, 0, 600, 0, 0, 0, 1, 0, 0, 5, 0, "Segoe UI");
-        _fontLabel = CreateFontW(-S(13), 0, 0, 0, 600, 0, 0, 0, 1, 0, 0, 5, 0, "Segoe UI");
+        _fontBig = CreateFontW(-S(36), 0, 0, 0, 600, 0, 0, 0, 1, 0, 0, 5, 0, "Segoe UI");
+        _fontSmall = CreateFontW(-S(14), 0, 0, 0, 600, 0, 0, 0, 1, 0, 0, 5, 0, "Segoe UI");
+        _fontHeader = CreateFontW(-S(11), 0, 0, 0, 600, 0, 0, 0, 1, 0, 0, 5, 0, "Segoe UI");
+        _fontCaption = CreateFontW(-S(11), 0, 0, 0, 500, 0, 0, 0, 1, 0, 0, 5, 0, "Segoe UI");
+        _fontLabel = CreateFontW(-S(14), 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 5, 0, "Segoe UI");
         _fontIcon = CreateFontW(-S(14), 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 5, 0, "Segoe MDL2 Assets");
         // Game-like styles: condensed italic, grayscale anti-aliasing (ClearType would leave colored edges once the
         // background is made transparent).
@@ -381,7 +381,8 @@ public static class NativeOverlay
     private static void ApplyLock(IntPtr hwnd, bool locked, bool notify)
     {
         _locked = locked;
-        var alpha = Alpha;
+        // Tarjeta estilo Apple: siempre un poco transparente (~88 %), como el cristal de iOS.
+        var alpha = Keyed ? Alpha : (byte)Math.Min(Alpha, (byte)224);
         var layered = locked || alpha < 255 || Keyed;
         var ex = (long)GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
         ex = layered ? ex | WS_EX_LAYERED : ex & ~(long)WS_EX_LAYERED;
@@ -454,18 +455,24 @@ public static class NativeOverlay
             _col2W = Math.Max(TextWidth(hdc, _fontBig, v.Current ?? "—", out _), Math.Max(TextWidth(hdc, _fontCaption, v.CurrentCaption, out _), TextWidth(hdc, _fontCaption, OverlayModel.LastMatchCaption, out _)));
             var countersW = _col1W + S(ColGap) + _col2W;
 
-            // Detail rows: grey label column + value.
+            // Filas estilo Apple: etiqueta a la izquierda, detalle gris y valor alineado a la derecha.
             _labelW = 0;
-            var valueW = 0;
+            _valueW = 0;
+            var detailW = 0;
             _rowH = 0;
             foreach (var row in v.Rows)
             {
+                if (row.Section)
+                {
+                    _labelW = Math.Max(_labelW, TextWidth(hdc, _fontCaption, row.Label.ToUpperInvariant(), out _));
+                    continue;
+                }
                 _labelW = Math.Max(_labelW, TextWidth(hdc, _fontLabel, row.Label, out var lh));
-                valueW = Math.Max(valueW, TextWidth(hdc, _fontSmall, row.Value, out var vh)
-                    + (row.Detail != null ? S(6) + TextWidth(hdc, _fontCaption, row.Detail, out _) : 0));
+                _valueW = Math.Max(_valueW, TextWidth(hdc, _fontSmall, row.Value, out var vh));
+                if (row.Detail != null) detailW = Math.Max(detailW, TextWidth(hdc, _fontCaption, row.Detail, out _));
                 _rowH = Math.Max(_rowH, Math.Max(lh, vh));
             }
-            var rowsW = v.Rows.Count > 0 ? _labelW + S(12) + valueW : 0;
+            var rowsW = v.Rows.Count > 0 ? _labelW + S(18) + (detailW > 0 ? detailW + S(10) : 0) + _valueW : 0;
 
             // Never shrinks: the overlay keeps the same size between a match in progress and the end of the match.
             var w = Math.Max(_stableW, Math.Max(S(MinWidth), Math.Max(headerW, Math.Max(countersW, rowsW)) + 2 * S(Pad)));
@@ -473,7 +480,12 @@ public static class NativeOverlay
             var h = S(12) + _headerH + S(6) + _bigH + _captionH + S(12);
             if (v.Rows.Count > 0)
             {
-                h += 1 + S(10) + v.Rows.Count * (_rowH + S(4)) + S(4);
+                h += 1 + S(8);
+                foreach (var row in v.Rows)
+                {
+                    h += row.Section ? S(14) + _captionH + S(4) : _rowH + S(6);
+                }
+                h += S(6);
             }
             _lockRect = new RECT { Left = w - S(Pad) - S(18), Top = S(6), Right = w - S(6), Bottom = S(12) + _headerH + S(6) };
             // Keep it fully on its screen: on the right half of the screen it grows to the left, and it is
@@ -492,7 +504,7 @@ public static class NativeOverlay
                 ny = Math.Max(work.Top, Math.Min(ny, work.Bottom - h));
             }
             SetWindowPos(hwnd, HWND_TOPMOST, nx, ny, w, h, SWP_NOACTIVATE);
-            SetWindowRgn(hwnd, CreateRoundRectRgn(0, 0, w + 1, h + 1, S(18), S(18)), true); // window owns the region
+            SetWindowRgn(hwnd, CreateRoundRectRgn(0, 0, w + 1, h + 1, S(24), S(24)), true); // window owns the region
             if (nx != cur.Left || ny != cur.Top)
             {
                 _onMoved?.Invoke(nx, ny);
@@ -546,15 +558,15 @@ public static class NativeOverlay
             var y = S(12);
 
             // Thin border following the rounded shape.
-            var border = CreateRoundRectRgn(0, 0, rc.Right + 1, rc.Bottom + 1, S(18), S(18));
+            var border = CreateRoundRectRgn(0, 0, rc.Right + 1, rc.Bottom + 1, S(24), S(24));
             FrameRgn(hdc, border, _brushBorder, 1, 1);
             DeleteObject(border);
 
             // Header
-            Text(hdc, _fontHeader, Rgb(150, 150, 162), Header, x, y, right, y + _headerH);
+            Text(hdc, _fontHeader, Rgb(152, 152, 157), Header, x, y, right, y + _headerH);
             if (v.Badge != null)
             {
-                Text(hdc, _fontHeader, Rgb(96, 214, 128), v.Badge, x, y, _lockRect.Left - S(6), y + _headerH, DT_RIGHT);
+                Text(hdc, _fontHeader, Rgb(48, 209, 88), v.Badge, x, y, _lockRect.Left - S(6), y + _headerH, DT_RIGHT);
             }
             // Lock button (Segoe MDL2 Assets: E785 = open padlock, E72E = closed padlock).
             SelectObject(hdc, _fontIcon);
@@ -565,31 +577,41 @@ public static class NativeOverlay
 
             // Counters: total | match in progress
             var x2 = x + _col1W + S(ColGap);
-            Text(hdc, _fontBig, Rgb(242, 184, 75), v.Total, x - S(1), y, x + _col1W + S(4), y + _bigH);
-            Text(hdc, _fontBig, v.Current == null ? Rgb(80, 80, 92) : v.CurrentLive ? Rgb(110, 224, 150) : Rgb(226, 226, 232), v.Current ?? "—", x2 - S(1), y, right + S(4), y + _bigH);
+            Text(hdc, _fontBig, Rgb(245, 245, 247), v.Total, x - S(1), y, x + _col1W + S(4), y + _bigH);
+            Text(hdc, _fontBig, v.Current == null ? Rgb(84, 84, 88) : v.CurrentLive ? Rgb(48, 209, 88) : Rgb(174, 174, 178), v.Current ?? "—", x2 - S(1), y, right + S(4), y + _bigH);
             var sep = new RECT { Left = x + _col1W + S(ColGap) / 2, Top = y + S(8), Right = x + _col1W + S(ColGap) / 2 + 1, Bottom = y + _bigH + _captionH };
             FillRect(hdc, ref sep, _brushLine);
             y += _bigH;
-            Text(hdc, _fontCaption, Rgb(130, 130, 142), CaptionTotal, x, y, x + _col1W + S(4), y + _captionH);
-            Text(hdc, _fontCaption, Rgb(130, 130, 142), v.CurrentCaption, x2, y, right + S(4), y + _captionH);
+            Text(hdc, _fontCaption, Rgb(142, 142, 147), CaptionTotal, x, y, x + _col1W + S(4), y + _captionH);
+            Text(hdc, _fontCaption, Rgb(142, 142, 147), v.CurrentCaption, x2, y, right + S(4), y + _captionH);
             y += _captionH + S(12);
 
             if (v.Rows.Count > 0)
             {
                 var line = new RECT { Left = x, Top = y, Right = right, Bottom = y + 1 };
                 FillRect(hdc, ref line, _brushLine);
-                y += 1 + S(10);
+                y += 1 + S(8);
                 foreach (var row in v.Rows)
                 {
-                    Text(hdc, _fontLabel, Rgb(130, 130, 142), row.Label, x, y, x + _labelW, y + _rowH);
-                    var vx = x + _labelW + S(12);
-                    Text(hdc, _fontSmall, row.Treasure ? Rgb(196, 160, 255) : Rgb(226, 226, 232), row.Value, vx, y, right + S(4), y + _rowH);
+                    if (row.Section)
+                    {
+                        y += S(10);
+                        var hl = new RECT { Left = x, Top = y - S(4), Right = right, Bottom = y - S(4) + 1 };
+                        FillRect(hdc, ref hl, _brushLine);
+                        y += S(4);
+                        Text(hdc, _fontCaption, Rgb(142, 142, 147), row.Label.ToUpperInvariant(), x, y, right, y + _captionH);
+                        y += _captionH + S(4);
+                        continue;
+                    }
+                    var valueColor = row.Accent ? Rgb(255, 159, 10) : row.Treasure ? Rgb(191, 90, 242) : Rgb(245, 245, 247);
+                    Text(hdc, _fontLabel, Rgb(210, 210, 215), row.Label, x, y, right, y + _rowH);
+                    Text(hdc, _fontSmall, valueColor, row.Value, x, y, right, y + _rowH, DT_RIGHT);
                     if (row.Detail != null)
                     {
-                        var dx = vx + TextWidth(hdc, _fontSmall, row.Value, out _) + S(6);
-                        Text(hdc, _fontCaption, Rgb(130, 130, 142), row.Detail, dx, y, right + S(4), y + _rowH - S(2), DT_BOTTOM);
+                        var dr = right - TextWidth(hdc, _fontSmall, row.Value, out _) - S(10);
+                        Text(hdc, _fontCaption, Rgb(142, 142, 147), row.Detail, x, y, dr, y + _rowH - S(1), DT_RIGHT | DT_BOTTOM);
                     }
-                    y += _rowH + S(4);
+                    y += _rowH + S(6);
                 }
             }
         }
