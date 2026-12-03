@@ -1,6 +1,8 @@
-**Versión Escuadrón 1.5.104** (basada en Chest Counter 1.5.1 de LED-N)
+**Versión Escuadrón 1.5.105** (basada en Chest Counter 1.5.1 de LED-N)
 
 Descarga **`ChestCounter.exe`** abajo y ábrelo. No se instala.
+
+Novedades de 1.5.105: la ventanita ya no muestra los cofres de cada amigo (siguen en la página); conserva la probabilidad del token.
 
 Novedades de 1.5.104: contesta llamadas de Discord sin salir del juego con **Ctrl+Mayús+A** y recházalas con **Ctrl+Mayús+X** (con el juego en Pantalla completa en ventana).
 

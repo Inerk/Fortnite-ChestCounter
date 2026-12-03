@@ -61,11 +61,7 @@ public static class OverlayModel
         // Versión Escuadrón: cofres de cada amigo y probabilidad del token, del servidor.
         if (EscuadronSync.Squad is { } sq)
         {
-            rows.Add(new OverlayRow("Escuadrón", "", Section: true));
-            foreach (var p in sq.Personas)
-            {
-                rows.Add(new OverlayRow(p.Nombre, (p.Exacto ? "" : "≈") + L.N(p.Cofres), Detail: p.Hoy > 0 ? $"+{L.N(p.Hoy)} hoy" : null));
-            }
+            // Los cofres de cada amigo ya no se muestran aquí (se ven en la página); solo la probabilidad del token.
             rows.Add(new OverlayRow("Token", "", Section: true));
             rows.Add(new OverlayRow("Total", Pct(sq.TokenTotal), Accent: true));
             rows.Add(new OverlayRow("Semana", Pct(sq.TokenSemana)));
