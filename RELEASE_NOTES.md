@@ -1,6 +1,8 @@
-**Versión Escuadrón 1.5.105** (basada en Chest Counter 1.5.1 de LED-N)
+**Versión Escuadrón 1.5.106** (basada en Chest Counter 1.5.1 de LED-N)
 
 Descarga **`ChestCounter.exe`** abajo y ábrelo. No se instala.
+
+Novedades de 1.5.106: cuenta las Horas del Tesoro finales: hoy viernes 4 de 5:00 a 8:00 p.m. (token ×3, outfit dorado ×30) y el sábado 5 de 10:00 a.m. a 12:20 p.m. (hora de México). Los datos del tesoro ahora se bajan de este repositorio, así que se pueden actualizar sin sacar otra versión.
 
 Novedades de 1.5.105: la ventanita ya no muestra los cofres de cada amigo (siguen en la página); conserva la probabilidad del token.
 

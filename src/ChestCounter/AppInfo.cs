@@ -11,7 +11,7 @@ public static class AppInfo
     public const string Repo = "Inerk/Fortnite-ChestCounter";
 
     /// <summary>Datos de la búsqueda del tesoro (semanas, probabilidades, imágenes): del proyecto original, que los mantiene al día.</summary>
-    public const string ContentRepo = "LED-N/Fortnite-ChestCounter";
+    public const string ContentRepo = "Inerk/Fortnite-ChestCounter";
     public static string RepoUrl => "https://github.com/" + Repo;
     public static string IssuesUrl => RepoUrl + "/issues";
 

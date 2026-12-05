@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": 3,
-  "updated": "2026-11-15",
+  "revision": 6,
+  "updated": "2026-12-04",
   "about": "Treasure hunt data shown by Chest Counter (report, odds, collection). Edit it on main and raise 'revision': every counter picks it up at its next start. Schema in src/ChestCounter/TreasureCatalog.cs.",
   "sources": {
     "odds": "https://x.com/FortniteStatus/status/2119202610322227327",
@@ -222,7 +222,8 @@
         {
           "id": "w4-outfit",
           "kind": "outfit",
-          "name": "Week 4 Gold Outfit",
+          "name": "Solid Gold Kasane Teto",
+          "image": "https://cdn.fortnite.bot/s43treasure/w4-outfit.webp",
           "prizeIds": [
             "DelilahPrize:dpid_item24"
           ]
@@ -230,7 +231,8 @@
         {
           "id": "w4-pickaxe",
           "kind": "pickaxe",
-          "name": "Week 4 Pickaxe or Back Bling",
+          "name": "Solid Gold High Tide and Wavecutter",
+          "image": "https://cdn.fortnite.bot/s43treasure/w4-backbling.webp",
           "prizeIds": [
             "DelilahPrize:dpid_item25"
           ]
@@ -238,7 +240,8 @@
         {
           "id": "w4-jam",
           "kind": "jam",
-          "name": "Week 4 Jam Track",
+          "name": "Wellerman",
+          "image": "https://cdn.fortnite.bot/s43treasure/w4-jamtrack.webp",
           "prizeIds": [
             "DelilahPrize:dpid_item26"
           ]
@@ -246,7 +249,8 @@
         {
           "id": "w4-loading",
           "kind": "loading",
-          "name": "Week 4 Loading Screen",
+          "name": "Oscar's Wraps",
+          "image": "https://cdn.fortnite.bot/s43treasure/w4-loading.webp",
           "prizeIds": [
             "DelilahPrize:dpid_item27"
           ]
@@ -254,7 +258,8 @@
         {
           "id": "w4-car",
           "kind": "car",
-          "name": "Week 4 Vehicle & Decal",
+          "name": "Gold Lamborghini Urus SE Decal",
+          "image": "https://cdn.fortnite.bot/s43treasure/w4-car.webp",
           "prizeIds": [
             "DelilahPrize:dpid_item28"
           ]
@@ -264,13 +269,14 @@
     {
       "number": 5,
       "start": "2026-11-29T14:00:00Z",
-      "end": "2026-12-05T14:00:00Z",
+      "end": "2026-12-05T19:00:00Z",
       "title": "The Final Hunt",
       "prizes": [
         {
           "id": "w5-outfit",
           "kind": "outfit",
-          "name": "Week 5 Gold Outfit",
+          "name": "Solid Gold Captain X",
+          "image": "https://cdn.fortnite.bot/s43treasure/w5-outfit.webp",
           "prizeIds": [
             "DelilahPrize:dpid_item29"
           ]
@@ -278,7 +284,8 @@
         {
           "id": "w5-pickaxe",
           "kind": "pickaxe",
-          "name": "Week 5 Pickaxe or Back Bling",
+          "name": "Solid Gold Roasted Meat",
+          "image": "https://cdn.fortnite.bot/s43treasure/w5-backbling.webp",
           "prizeIds": [
             "DelilahPrize:dpid_item30"
           ]
@@ -286,7 +293,8 @@
         {
           "id": "w5-jam",
           "kind": "jam",
-          "name": "Week 5 Jam Track",
+          "name": "I Follow Rivers (The Magician Remix)",
+          "image": "https://cdn.fortnite.bot/s43treasure/w5-jamtrack.webp",
           "prizeIds": [
             "DelilahPrize:dpid_item31"
           ]
@@ -294,7 +302,8 @@
         {
           "id": "w5-loading",
           "kind": "loading",
-          "name": "Week 5 Loading Screen",
+          "name": "Jones and the Straw Hats",
+          "image": "https://cdn.fortnite.bot/s43treasure/w5-loading.webp",
           "prizeIds": [
             "DelilahPrize:dpid_item32"
           ]
@@ -302,7 +311,8 @@
         {
           "id": "w5-car",
           "kind": "car",
-          "name": "Week 5 Vehicle & Decal",
+          "name": "Gold Mercedes-AMG G 63 Decal II",
+          "image": "https://cdn.fortnite.bot/s43treasure/w5-car.webp",
           "prizeIds": [
             "DelilahPrize:dpid_item33"
           ]
@@ -388,6 +398,24 @@
         "outfit": 7.5,
         "pirate-shop": 1.5,
         "car": 10
+      },
+      "confirmed": false
+    },
+    {
+      "start": "2026-12-04T23:00:00Z",
+      "end": "2026-12-05T02:00:00Z",
+      "boosts": {
+        "outfit": 30,
+        "pirate-shop": 3
+      },
+      "confirmed": true
+    },
+    {
+      "start": "2026-12-05T16:00:00Z",
+      "end": "2026-12-05T18:20:00Z",
+      "boosts": {
+        "outfit": 30,
+        "pirate-shop": 3
       },
       "confirmed": false
     }
